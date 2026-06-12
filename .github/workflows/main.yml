@@ -1,0 +1,40 @@
+name: Build and Push Docker Images to GHCR
+
+on:
+  push:
+    branches: [main]
+  # Removed pull_request trigger as building on PRs might push unwanted images
+
+env:
+  # Removed ENV_PATH since we're using root context (.)
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/frontend
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4  # Updated to latest version
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3  # More secure than echo method
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v5  # Official action is more reliable
+        with:
+          context: .  # Build from repository root
+          push: true
+          tags: |
+            ${{ env.IMAGE_NAME }}:latest
+            ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          build-args: |
+            NODE_ENV=production

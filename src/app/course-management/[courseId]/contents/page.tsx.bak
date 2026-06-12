@@ -1,0 +1,338 @@
+"use client"
+import { useRouter } from 'next/navigation';
+import { useState, useEffect, use } from 'react';
+
+// Helper to generate unique IDs for questions if needed, though index can also be used for mapping
+const generateId = () => id_${Math.random().toString(36).substr(2, 9)};
+
+export default function AddContentPage({ params }: { params: Promise<{ courseId: string }> }) {
+  const router = useRouter();
+  const { courseId } = use(params);
+
+  const [contentType, setContentType] = useState('TOPIC'); // 'TOPIC' or 'EXAM'
+
+  // Common Fields
+  const [title, setTitle] = useState('');
+  const [subtitle, setSubtitle] = useState(''); // Used for Topic subtitle or Exam description
+  const [order, setOrder] = useState(0);
+  const [videoUrl, setVideoUrl] = useState(''); // Common video URL
+
+  // Topic-Specific Fields
+  const [markdownContent, setMarkdownContent] = useState(''); // For HugerTE (Topic body)
+  const [estimatedTime, setEstimatedTime] = useState(0); // In minutes (Topic duration)
+
+  // Exam-Specific Fields
+  const [generalInstructions, setGeneralInstructions] = useState(''); // For HugerTE (Exam body)
+  const [timeLimit, setTimeLimit] = useState(0); // In minutes (Exam duration)
+  const [questions, setQuestions] = useState([
+    {
+      id: generateId(),
+      questionText: '', // For HugerTE
+      options: ['', '', '', ''], // Initial 4 empty options
+      correctAnswer: '', // Should match one of the options
+      // explanation: '', // Optional, for HugerTE
+    },
+  ]);
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [successMessage, setSuccessMessage] = useState('');
+
+  useEffect(() => {
+    // Reset fields when contentType changes
+    setTitle('');
+    setSubtitle('');
+    setOrder(0);
+    setVideoUrl('');
+    setMarkdownContent('');
+    setEstimatedTime(0);
+    setGeneralInstructions('');
+    setTimeLimit(0);
+    setQuestions([{ id: generateId(), questionText: '', options: ['', '', '', ''], correctAnswer: '' }]);
+    setError(null);
+    setSuccessMessage('');
+  }, [contentType]);
+
+
+  // --- Question Handlers for EXAM ---
+  const handleAddQuestion = () => {
+    setQuestions([
+      ...questions,
+      {
+        id: generateId(),
+        questionText: '',
+        options: ['', '', '', ''],
+        correctAnswer: '',
+        // explanation: '',
+      },
+    ]);
+  };
+
+  const handleRemoveQuestion = (index) => {
+    if (questions.length <= 1) return; // Keep at least one question
+    const newQuestions = questions.filter((_, qIndex) => qIndex !== index);
+    setQuestions(newQuestions);
+  };
+
+  const handleQuestionChange = (index, field, value) => {
+    const newQuestions = [...questions];
+    newQuestions[index][field] = value;
+    setQuestions(newQuestions);
+  };
+
+  const handleOptionChange = (qIndex, optIndex, value) => {
+    const newQuestions = [...questions];
+    newQuestions[qIndex].options[optIndex] = value;
+    setQuestions(newQuestions);
+  };
+
+  // --- Form Submission ---
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+    setSuccessMessage('');
+
+    if (!courseId) {
+        setError("Course ID is missing.");
+        setIsLoading(false);
+        return;
+    }
+
+    let payload;
+
+    if (contentType === 'TOPIC') {
+      payload = {
+        title,
+        subtitle,
+        type: 'TOPIC',
+        markdownContent, // From HugerTE for Content.body
+        estimatedTime: parseInt(estimatedTime, 10),
+        order: parseInt(order, 10),
+        videoUrl: videoUrl || null,
+      };
+    } else if (contentType === 'EXAM') {
+      payload = {
+        title,
+        description: subtitle, // Using subtitle field for exam's description
+        type: 'EXAM',
+        generalInstructions, // From HugerTE for Content.body
+        timeLimit: parseInt(timeLimit, 10),
+        order: parseInt(order, 10),
+        videoUrl: videoUrl || null, // Optional for exam
+        questions: questions.map(q => ({
+          questionText: q.questionText, // From HugerTE
+          options: q.options.filter(opt => opt.trim() !== ''), // Remove empty options
+          correctAnswer: q.correctAnswer,
+          // explanation: q.explanation, // From HugerTE
+        })),
+      };
+    } else {
+      setError("Invalid content type.");
+      setIsLoading(false);
+      return;
+    }
+
+    console.log("Submitting payload:", payload);
+
+    try {
+      const response = await fetch(/api/courses/${courseId}/contents, { // Your API endpoint
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || Failed to add ${contentType.toLowerCase()});
+      }
+
+      setSuccessMessage(${contentType} added successfully! Content ID: ${result.data.contentId});
+      // Optionally reset form or redirect:
+      // router.push(/courses/${courseId});
+    } catch (err) {
+      setError(err.message);
+      console.error("Submission error:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // --- STYLES (simple inline styles for brevity) ---
+  const inputStyle = { display: 'block', margin: '5px 0 10px', padding: '8px', width: '300px', border: '1px solid #ccc' };
+  const buttonStyle = { padding: '10px 15px', marginRight: '10px', cursor: 'pointer' };
+  const labelStyle = { fontWeight: 'bold', marginTop: '10px', display: 'block' };
+  const sectionStyle = { border: '1px solid #eee', padding: '15px', marginBottom: '15px', marginTop: '15px' };
+  const errorStyle = { color: 'red', marginTop: '10px' };
+  const successStyle = { color: 'green', marginTop: '10px' };
+
+  if (!courseId) {
+    return <p>Loading course information or Course ID is missing...</p>;
+  }
+
+  return (
+    <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
+      <h2>Add New Content to Course: {courseId}</h2>
+
+      <div>
+        <button
+          style={{ ...buttonStyle, backgroundColor: contentType === 'TOPIC' ? '#007bff' : '#f0f0f0', color: contentType === 'TOPIC' ? 'white' : 'black' }}
+          onClick={() => setContentType('TOPIC')}
+        >
+          Add Topic
+        </button>
+        <button
+          style={{ ...buttonStyle, backgroundColor: contentType === 'EXAM' ? '#007bff' : '#f0f0f0', color: contentType === 'EXAM' ? 'white' : 'black' }}
+          onClick={() => setContentType('EXAM')}
+        >
+          Add Exam
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit}>
+        <div style={sectionStyle}>
+          <h3>Common Details</h3>
+          <label style={labelStyle} htmlFor="title">Title:</label>
+          <input type="text" id="title" value={title} onChange={(e) => setTitle(e.target.value)} required style={inputStyle} />
+
+          <label style={labelStyle} htmlFor="subtitle">
+            {contentType === 'TOPIC' ? 'Subtitle (Optional):' : 'Description (Optional):'}
+          </label>
+          <input type="text" id="subtitle" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} style={inputStyle} />
+
+          <label style={labelStyle} htmlFor="order">Order:</label>
+          <input type="number" id="order" value={order} onChange={(e) => setOrder(e.target.value)} style={inputStyle} />
+
+          <label style={labelStyle} htmlFor="videoUrl">Video URL (Optional):</label>
+          <input type="url" id="videoUrl" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} style={inputStyle} />
+        </div>
+
+        {contentType === 'TOPIC' && (
+          <div style={sectionStyle}>
+            <h3>Topic Details</h3>
+            <label style={labelStyle} htmlFor="markdownContent">Content (Markdown):</label>
+            {/* Replace textarea with HugerTE component */}
+            <textarea
+              id="markdownContent"
+              value={markdownContent}
+              onChange={(e) => setMarkdownContent(e.target.value)}
+              rows="10"
+              required
+              style={{ ...inputStyle, width: '500px', height: '200px' }}
+              placeholder="Enter topic content using Markdown. Integrate HugerTE here."
+            />
+
+            <label style={labelStyle} htmlFor="estimatedTime">Estimated Time (minutes):</label>
+            <input
+              type="number"
+              id="estimatedTime"
+              value={estimatedTime}
+              onChange={(e) => setEstimatedTime(e.target.value)}
+              min="0"
+              required
+              style={inputStyle}
+            />
+          </div>
+        )}
+
+        {contentType === 'EXAM' && (
+          <div style={sectionStyle}>
+            <h3>Exam Details</h3>
+            <label style={labelStyle} htmlFor="generalInstructions">General Instructions (Markdown):</label>
+            {/* Replace textarea with HugerTE component */}
+            <textarea
+              id="generalInstructions"
+              value={generalInstructions}
+              onChange={(e) => setGeneralInstructions(e.target.value)}
+              rows="5"
+              style={{ ...inputStyle, width: '500px', height: '100px' }}
+              placeholder="Enter general exam instructions. Integrate HugerTE here."
+            />
+
+            <label style={labelStyle} htmlFor="timeLimit">Time Limit (minutes):</label>
+            <input
+              type="number"
+              id="timeLimit"
+              value={timeLimit}
+              onChange={(e) => setTimeLimit(e.target.value)}
+              min="1"
+              required
+              style={inputStyle}
+            />
+
+            <h4>Questions</h4>
+            {questions.map((q, qIndex) => (
+              <div key={q.id || qIndex} style={{ ...sectionStyle, borderLeft: '3px solid #007bff' }}>
+                <label style={labelStyle} htmlFor={questionText-${qIndex}}>Question {qIndex + 1}:</label>
+                {/* Replace textarea with HugerTE component */}
+                <textarea
+                  id={questionText-${qIndex}}
+                  value={q.questionText}
+                  onChange={(e) => handleQuestionChange(qIndex, 'questionText', e.target.value)}
+                  rows="3"
+                  required
+                  style={{ ...inputStyle, width: '90%' }}
+                  placeholder={Enter text for question ${qIndex + 1}. Integrate HugerTE here.}
+                />
+
+                <label style={labelStyle}>Options:</label>
+                {q.options.map((opt, optIndex) => (
+                  <input
+                    key={optIndex}
+                    type="text"
+                    value={opt}
+                    onChange={(e) => handleOptionChange(qIndex, optIndex, e.target.value)}
+                    placeholder={Option ${optIndex + 1}}
+                    required={optIndex < 2} // Example: require at least 2 options
+                    style={{ ...inputStyle, width: '70%', marginLeft: '20px' }}
+                  />
+                ))}
+
+                <label style={labelStyle} htmlFor={correctAnswer-${qIndex}}>Correct Answer (must match one of the options exactly):</label>
+                <input
+                  type="text"
+                  id={correctAnswer-${qIndex}}
+                  value={q.correctAnswer}
+                  onChange={(e) => handleQuestionChange(qIndex, 'correctAnswer', e.target.value)}
+                  required
+                  style={{ ...inputStyle, width: '70%', marginLeft: '20px' }}
+                  placeholder="Enter the correct option text"
+                />
+
+                {/* <label style={labelStyle} htmlFor={explanation-${qIndex}}>Explanation (Optional Markdown):</label>
+                <textarea
+                  id={explanation-${qIndex}}
+                  value={q.explanation}
+                  onChange={(e) => handleQuestionChange(qIndex, 'explanation', e.target.value)}
+                  rows="2"
+                  style={{ ...inputStyle, width: '90%' }}
+                  placeholder="Optional explanation. Integrate HugerTE here."
+                />
+                */}
+
+                {questions.length > 1 && (
+                  <button type="button" onClick={() => handleRemoveQuestion(qIndex)} style={{ ...buttonStyle, backgroundColor: '#dc3545', color: 'white', marginTop: '10px' }}>
+                    Remove Question {qIndex + 1}
+                  </button>
+                )}
+              </div>
+            ))}
+            <button type="button" onClick={handleAddQuestion} style={{ ...buttonStyle, backgroundColor: '#28a745', color: 'white', marginTop: '10px' }}>
+              Add Another Question
+            </button>
+          </div>
+        )}
+
+        <hr style={{ margin: '20px 0' }} />
+
+        <button type="submit" disabled={isLoading} style={{ ...buttonStyle, backgroundColor: '#007bff', color: 'white', fontSize: '1.1em' }}>
+          {isLoading ? 'Submitting...' : Add ${contentType === 'TOPIC' ? 'Topic' : 'Exam'}}
+        </button>
+
+        {error && <p style={errorStyle}>Error: {error}</p>}
+        {successMessage && <p style={successStyle}>{successMessage}</p>}
+      </form>
+    </div>
+  );
+}

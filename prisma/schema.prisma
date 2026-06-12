@@ -1,0 +1,228 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model courses {
+  id          String        @id @map("_id") // Menggunakan String, dan map ke _id
+  title       String
+  thumbnail   String
+  banner      String
+  description String
+  language    String
+  duration    Int?
+  tier        Int
+  lecturer    String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  contents    contents[]    @relation("CourseContents") // Relasi dengan model contents
+  enrollments enrollments[] @relation("CourseEnroll")
+  quizzes     quiz[]
+  userReport  UserReport[]
+}
+
+model contents {
+  id       String  @id @map("_id") // Menggunakan String, dan map ke _id
+  title    String
+  subtitle String
+  body     String
+  order    Int
+  videoUrl String?
+  duration Int?
+  courseId String
+  course   courses @relation("CourseContents", fields: [courseId], references: [id])
+
+  userReport  UserReport[]
+
+  @@index([courseId]) // Index untuk courseId
+}
+
+model quiz {
+  id           String   @id @map("_id")
+  // contentTitle String
+  question     String
+  options      String[]
+  answer       String[]
+  courseId     String
+  course       courses  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) // Waktu pembuatan soal
+  updatedAt DateTime @updatedAt // Waktu pembaruan soal
+
+  @@index([courseId])
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPERADMIN
+}
+
+enum UserSubscription {
+  FREE
+  PREMIUM
+}
+
+model User {
+  //General Information
+  id              String           @id @default(auto()) @map("_id") @db.ObjectId
+  name            String? //maksudnya full name 
+  nickname        String?
+  aboutMe         String?
+  domicile        String?
+  dateOfBirth     DateTime?
+  gender          String?
+  currentJob      String?
+  currentCompany  String?
+  githubProfile   String?
+  waNumber        String?
+  instagram       String?
+  linkedin        String?
+  otherPortfolios String?
+  
+  subscription    UserSubscription @default(FREE)
+
+  //Registration Information
+  email                    String    @unique
+  emailVerified            DateTime?
+  password                 String?
+  verifyToken              String?
+  resetPasswordToken       String?
+  resetPasswordTokenExpiry DateTime?
+  signInWith               String?
+  googleId                 String?
+  registrationType         String?
+  subscriptionStatus       Int?
+  expiredSubscription      DateTime?
+  image                    String?
+  isVerified               Boolean   @default(false)
+  role                     UserRole  @default(USER)
+
+  totalMinutes  Int @default(0)
+  totalDays     Int @default(0)
+  lastTracked   DateTime?
+  dayStreak     Int @default(0)
+
+  accounts       Account[]
+  sessions       Session[]
+  authenticators Authenticator[]
+  payments       Payment[]
+  enrollments    enrollments[]   @relation("UserEnroll")
+  userReport     UserReport[]
+
+  @@index([resetPasswordToken], name: "idx_resetPasswordToken")
+}
+
+model enrollments {
+  id             String   @id @map("_id")
+  userId         String   @db.ObjectId
+  courseId       String
+  enrollmentDate DateTime @default(now())
+  lastAccessed   DateTime?
+  user           User     @relation("UserEnroll", fields: [userId], references: [id])
+  course         courses  @relation("CourseEnroll", fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+}
+
+model VerificationToken {
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  email   String
+  token   String
+  expires DateTime
+
+  @@unique([email, token])
+}
+
+model Account {
+  id                String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String  @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.String
+  access_token      String? @db.String
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.String
+  session_state     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionToken String   @unique
+  userId       String   @db.ObjectId
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Authenticator {
+  credentialID         String  @id @map("_id")
+  userId               String  @db.ObjectId
+  providerAccountId    String
+  credentialPublicKey  String
+  counter              Int
+  credentialDeviceType String
+  credentialBackedUp   Boolean
+  transports           String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, credentialID])
+}
+
+model Payment {
+  id            String   @id @map("_id") @db.String
+  userId        String   @db.ObjectId
+  paymentDate   DateTime
+  quantity      Int
+  totalPrice    Int
+  paymentMethod String?
+  paymentStatus String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UserReport {
+  id           String   @id @map("_id")
+  userId       String   @db.ObjectId
+  courseId     String
+  contentId    String
+  contentDone  Boolean  @default(false)
+  contentDoneAt DateTime?
+
+  quizAttempted Boolean  @default(false)
+  quizScore     Int?
+  quizPassed    Boolean?
+  quizAttemptedAt DateTime?
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course  courses  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  content contents @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentId])
+  @@index([userId, courseId])
+}

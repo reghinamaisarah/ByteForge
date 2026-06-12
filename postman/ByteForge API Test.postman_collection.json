@@ -1,0 +1,3297 @@
+{
+	"info": {
+		"_postman_id": "6f4fb82a-5afe-4ab0-bf91-758055bbbc17",
+		"name": "ByteForge API Test",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "31386225"
+	},
+	"item": [
+		{
+			"name": "Testing",
+			"item": [
+				{
+					"name": "Courses",
+					"item": [
+						{
+							"name": "Adding Course",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 200 value', () => {\r",
+											"   pm.response.to.have.status(201);\r",
+											"}); \r",
+											"\r",
+											"pm.test('response Content-Type header should have application/json value', () => {\r",
+											"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+											"}); \r",
+											"\r",
+											"pm.test('response body should an object', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body should have correct property and value', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.ownProperty('status');\r",
+											"    pm.expect(responseJson.status).to.equals('success');\r",
+											"    pm.expect(responseJson).to.ownProperty('message');\r",
+											"    pm.expect(responseJson).to.ownProperty('data');\r",
+											"    pm.expect(responseJson.data).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    const { data } = responseJson;\r",
+											" \r",
+											"    pm.expect(data).to.ownProperty('courseId');\r",
+											"    pm.expect(data.courseId).to.not.equals('');\r",
+											" \r",
+											"    pm.environment.set('courseId', data.courseId);\r",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"title\": \"Course A\",\r\n    \"description\": \"Deskripsi course A\",\r\n    \"difficulty\": \"easy\",\r\n    \"tier\": 0\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Getting All Courses",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 200 value', () => {\r",
+											"   pm.response.to.have.status(200);\r",
+											"});\r",
+											"\r",
+											"pm.test('response Content-Type header should have application/json value', () => {\r",
+											"   pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body should an object', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											"   pm.expect(responseJson).to.be.an('object');\r",
+											"}); \r",
+											"\r",
+											"pm.test('response body should have the correct property and value', () => {\r",
+											"  const responseJson = pm.response.json();\r",
+											"   pm.expect(responseJson).to.have.ownProperty('status');\r",
+											"   pm.expect(responseJson.status).to.equals('success');\r",
+											"   pm.expect(responseJson).to.have.ownProperty('data');\r",
+											"   pm.expect(responseJson.data).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body data should have a courses array and contain at least 1 item', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											"   const { data } = responseJson;\r",
+											" \r",
+											"   pm.expect(data).to.have.ownProperty('courses');\r",
+											"   pm.expect(data.courses).to.be.an('array');\r",
+											"   pm.expect(data.courses).lengthOf.at.least(1);\r",
+											"}); "
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:{{port}}/api/courses",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Getting Specified Course",
+							"event": [
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								},
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Response status should should have 200 value', () => {\r",
+											"    pm.response.to.have.status(200);\r",
+											"});\r",
+											"\r",
+											"pm.test('Response Content-Type header should have application/json value', () => {\r",
+											"    pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+											"});\r",
+											"\r",
+											"pm.test('Response body shoud be an object', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('Response body shoud have correct property and value', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"\r",
+											"    pm.expect(responseJson).to.have.ownProperty('status');\r",
+											"    pm.expect(responseJson.status).to.equals('success');\r",
+											"\r",
+											"    pm.expect(responseJson).to.have.ownProperty('data');\r",
+											"    pm.expect(responseJson.data).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('course object should have correct value for id, title, description, difficulty, tier, createdAt, updatedAt', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    const { data: { course } } = responseJson;\r",
+											"\r",
+											"    pm.expect(course).to.have.ownProperty('id');\r",
+											"    pm.expect(course).to.have.ownProperty('title');\r",
+											"    pm.expect(course).to.have.ownProperty('description');\r",
+											"    pm.expect(course).to.have.ownProperty('difficulty');\r",
+											"    pm.expect(course).to.have.ownProperty('tier');\r",
+											"    pm.expect(course).to.have.ownProperty('createdAt');\r",
+											"    pm.expect(course).to.have.ownProperty('updatedAt');\r",
+											"    pm.expect(course).to.have.ownProperty('contents');\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Course",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 200 value', () => {\r",
+											"    pm.response.to.have.status(200);\r",
+											"});\r",
+											"\r",
+											"pm.test('response Content-Type header should have application/json value', () => {\r",
+											"   pm.expect(pm.response.headers.get('Content-Type')).to.equals(\"application/json; charset=utf-8\");\r",
+											"})\r",
+											"\r",
+											"pm.test('response body should be an object', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											"   pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body should have correct property and value', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											" \r",
+											"   pm.expect(responseJson).to.have.ownProperty('status');\r",
+											"   pm.expect(responseJson.status).to.equals('success');\r",
+											"   pm.expect(responseJson).to.have.ownProperty('message');\r",
+											"});\r",
+											"\r",
+											"const getUpdatedBookRequest = {\r",
+											"    url: `http://localhost:5000/api/courses/${pm.environment.get('courseId')}`,\r",
+											"    method: 'GET',\r",
+											"    header: {\r",
+											"        'Content-Type': 'application/json',\r",
+											"    }\r",
+											"};\r",
+											"\r",
+											"pm.test('when request the updated course', () => {\r",
+											"    pm.sendRequest(getUpdatedBookRequest, (error, response) => {\r",
+											"        if(!error) {\r",
+											"            pm.test('then the updated course should contain the latest data', () => {\r",
+											"                const responseJson = response.json();\r",
+											"                const { data: { course } } = responseJson;\r",
+											" \r",
+											"                const expectedTitle = 'Course A revised';\r",
+											"                const expectedDesc = 'Deskripsi course A revised';\r",
+											"                const expectedDiff = 'hard';\r",
+											"                const expectedTier = 1;\r",
+											" \r",
+											"                pm.expect(course.title).to.equals(expectedTitle);\r",
+											"                pm.expect(course.description).to.equals(expectedDesc);\r",
+											"                pm.expect(course.difficulty).to.equals(expectedDiff);\r",
+											"                pm.expect(course.tier).to.equal(expectedTier);\r",
+											"            });\r",
+											"        }\r",
+											"    });\r",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"title\": \"Course A revised\",\r\n    \"description\": \"Deskripsi course A revised\",\r\n    \"difficulty\": \"hard\",\r\n    \"tier\": 1\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Course",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 200 value', () => {\r",
+											"   pm.response.to.have.status(200);\r",
+											"});\r",
+											"\r",
+											"pm.test('response Content-Type header should have application/json value', () => {\r",
+											"   pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8')\r",
+											"}); \r",
+											"\r",
+											"pm.test('response body should be an object', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											"   pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body should have correct property and value', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											" \r",
+											"   pm.expect(responseJson).to.have.ownProperty('status');\r",
+											"   pm.expect(responseJson.status).to.equals('success');\r",
+											"   pm.expect(responseJson).to.have.ownProperty('message');\r",
+											"}); \r",
+											"\r",
+											"const getDeletedBookRequest = {\r",
+											"    url: `http://localhost:5000/api/courses/${pm.environment.get('courseId')}`,\r",
+											"    method: 'GET',\r",
+											"    header: {\r",
+											"        'Content-Type': 'application/json',\r",
+											"    }\r",
+											"};\r",
+											"\r",
+											"pm.test('when request the updated course', () => {\r",
+											"    const courseId = pm.environment.get('courseId');\r",
+											"    pm.sendRequest(getDeletedBookRequest, (error, response) => {\r",
+											"        if(!error) {\r",
+											"            pm.test('the deleted course should be not found', () => {\r",
+											"                pm.expect(response.code).to.equals(404);\r",
+											"                const responseJson = response.json();\r",
+											"                pm.expect(responseJson.status).to.equals('fail');\r",
+											"            });\r",
+											"        }\r",
+											"    });\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Check if contents related to courseId are deleted\", async () => {\r",
+											"    const courseId = pm.environment.get(\"courseId\");\r",
+											"    \r",
+											"    // Kirim request GET untuk memastikan konten yang terkait dengan courseId sudah terhapus\r",
+											"    const getContentsResponse = await pm.sendRequest({\r",
+											"        url: `http://localhost:{{port}}/api/courses/${courseId}/contents`,  // Pastikan URL GET sesuai dengan endpoint Anda\r",
+											"        method: 'GET'\r",
+											"    });\r",
+											"\r",
+											"    pm.expect(getContentsResponse.status).to.equal(200);  // Pastikan response status 200\r",
+											"    const contents = getContentsResponse.json();\r",
+											"    \r",
+											"    // Pastikan array konten kosong (tidak ada konten yang terkait dengan courseId)\r",
+											"    pm.expect(contents.length).to.equal(0);\r",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Contents",
+					"item": [
+						{
+							"name": "Adding Course",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 200 value', () => {\r",
+											"   pm.response.to.have.status(201);\r",
+											"}); \r",
+											"\r",
+											"pm.test('response Content-Type header should have application/json value', () => {\r",
+											"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+											"}); \r",
+											"\r",
+											"pm.test('response body should an object', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body should have correct property and value', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.ownProperty('status');\r",
+											"    pm.expect(responseJson.status).to.equals('success');\r",
+											"    pm.expect(responseJson).to.ownProperty('message');\r",
+											"    pm.expect(responseJson).to.ownProperty('data');\r",
+											"    pm.expect(responseJson.data).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    const { data } = responseJson;\r",
+											" \r",
+											"    pm.expect(data).to.ownProperty('courseId');\r",
+											"    pm.expect(data.courseId).to.not.equals('');\r",
+											" \r",
+											"    pm.environment.set('courseId', data.courseId);\r",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "title",
+											"value": "Cyber Security",
+											"type": "text"
+										},
+										{
+											"key": "description",
+											"value": "# 🛡️ Cyber Security: Dasar Hingga Praktik\n\nAmankan sistem digitalmu dari serangan dunia maya! Kursus ini akan membimbingmu memahami konsep dasar hingga praktik nyata dunia keamanan siber. Cocok untuk pemula yang ingin memasuki bidang cyber security secara serius.\n\n## 🔍 Apa yang Akan Kamu Pelajari?\n\n- Konsep dasar keamanan informasi (CIA Triad)\n- Jenis-jenis ancaman siber (malware, phishing, DDoS, dll.)\n- Teknik pertahanan jaringan dan endpoint\n- Pengantar kriptografi: hashing, encryption, digital signature\n- Ethical hacking dan penetration testing dasar\n- Praktik dengan tools populer (Wireshark, Nmap, Burp Suite)\n\n## 🧪 Hands-on Labs\n\nSetiap modul dilengkapi dengan lab interaktif, termasuk:\n- Simulasi serangan & pertahanan\n- Analisis trafik jaringan\n- Pengujian keamanan web app sederhana\n\n## 🧰 Tools & Stack\n\n- Kali Linux\n- Nmap\n- Wireshark\n- Metasploit\n- Burp Suite\n- Hashcat\n\n## 🎯 Target Peserta\n\n- Mahasiswa IT atau teknik informatika\n- Profesional IT yang ingin memperkuat skill security\n- Calon ethical hacker dan security analyst\n- Siapa pun yang peduli terhadap keamanan digital\n\n---\n\n**⏳ Durasi:** 6 minggu  \n**🎓 Level:** Pemula – Menengah  \n**🧾 Sertifikat:** Ya  \n**📁 Format:** Video, Lab, Kuis, Proyek Mini\n\n---\n\n> ⚠️ “Keamanan bukan fitur, tapi fondasi. Mulailah dari sekarang.”\n",
+											"type": "text"
+										},
+										{
+											"key": "language",
+											"value": "Indonesia",
+											"type": "text"
+										},
+										{
+											"key": "tier",
+											"value": "0",
+											"type": "text"
+										},
+										{
+											"key": "lecturer",
+											"value": "Randy Harisna Mahsa",
+											"type": "text"
+										},
+										{
+											"key": "thumbnail_img",
+											"type": "file",
+											"src": "postman-cloud:///1f021c33-1871-4100-a6e6-f99c8896f7e1"
+										},
+										{
+											"key": "banner_img",
+											"type": "file",
+											"src": "postman-cloud:///1f021c33-8208-4500-99c2-ecd6229700fd"
+										}
+									]
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Add Content 1",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 200 value', () => {\r",
+											"   pm.response.to.have.status(201);\r",
+											"}); \r",
+											"\r",
+											"pm.test('response Content-Type header should have application/json value', () => {\r",
+											"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+											"}); \r",
+											"\r",
+											"pm.test('response body should an object', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body should have correct property and value', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.ownProperty('status');\r",
+											"    pm.expect(responseJson.status).to.equals('success');\r",
+											"    pm.expect(responseJson).to.ownProperty('message');\r",
+											"    pm.expect(responseJson).to.ownProperty('data');\r",
+											"    pm.expect(responseJson.data).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    const { data } = responseJson;\r",
+											" \r",
+											"    pm.expect(data).to.ownProperty('contentId');\r",
+											"    pm.expect(data.contentId).to.not.equals('');\r",
+											" \r",
+											"    pm.environment.set('contentId', data.contentId);\r",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"title\": \"Pengenalan Dasar HTML\",\r\n  \"subtitle\": \"Apa itu HTML?\",\r\n  \"body\": \"HTML adalah singkatan dari HyperText Markup Language. Ini adalah bahasa utama untuk membuat halaman web...\",\r\n  \"type\": \"materi\",\r\n  \"videoUrl\": \"https://youtu.be/dQw4w9WgXcQ?si=x6P7bDijVfiAGYjV\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"contents"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Add Content 2",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 200 value', () => {\r",
+											"   pm.response.to.have.status(201);\r",
+											"}); \r",
+											"\r",
+											"pm.test('response Content-Type header should have application/json value', () => {\r",
+											"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+											"}); \r",
+											"\r",
+											"pm.test('response body should an object', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body should have correct property and value', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.ownProperty('status');\r",
+											"    pm.expect(responseJson.status).to.equals('success');\r",
+											"    pm.expect(responseJson).to.ownProperty('message');\r",
+											"    pm.expect(responseJson).to.ownProperty('data');\r",
+											"    pm.expect(responseJson.data).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    const { data } = responseJson;\r",
+											" \r",
+											"    pm.expect(data).to.ownProperty('contentId');\r",
+											"    pm.expect(data.contentId).to.not.equals('');\r",
+											" \r",
+											"    pm.environment.set('contentId', data.contentId);\r",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"title\": \"Pengenalan React\",\r\n  \"subtitle\": \"Getting Started\",\r\n  \"body\": \"# JavaScript Dasar\\n\\nJavaScript adalah bahasa pemrograman yang digunakan untuk membuat website menjadi interaktif.\\n\\n## Variabel\\nKita dapat mendeklarasikan variabel dengan `let`, `const`, atau `var`:\\n\\n```javascript\\nlet nama = 'Alice';\\nconst umur = 25;\\n```\\n\\n## Fungsi\\nBerikut contoh fungsi:\\n\\n```javascript\\nfunction sapa(nama) {\\n  return `Halo, ${nama}!`;\\n}\\n```\\n\\n> Catatan: Gunakan `const` jika nilainya tidak akan berubah.\",\r\n  \"type\": \"materi\",\r\n  \"videoUrl\": \"https://example.com/videos/react-intro\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"contents"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Add Content With Bad Payload",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 400 value', () => {\r",
+											"    pm.response.to.have.status(400);\r",
+											"});\r",
+											" \r",
+											"pm.test('response Content-Type header should have application/json; charset=utf-8 value', () => {\r",
+											"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+											"}); \r",
+											" \r",
+											"pm.test('response body should be an object', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											" \r",
+											"pm.test('response body object should have correct property and value', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.haveOwnProperty('status');\r",
+											"    pm.expect(responseJson.status).to.equals('fail');\r",
+											"    pm.expect(responseJson).to.haveOwnProperty('message');\r",
+											"    pm.expect(responseJson.message).to.be.ok;\r",
+											"})\r",
+											"\r",
+											"const repeatRequestUntilDatasetEmpty = () => {\r",
+											"    const badContentPayloads = pm.environment.get('badContentPayloads');\r",
+											"    if(badContentPayloads && badContentPayloads.length > 0) {\r",
+											"        postman.setNextRequest('Adding contents with Bad content Payload');\r",
+											"    }\r",
+											"}\r",
+											"repeatRequestUntilDatasetEmpty();"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"let badContentPayloads = pm.environment.get('badContentPayloads');  // ini akan bertipe Array\r",
+											" \r",
+											"if (!badContentPayloads || badContentPayloads.length === 0) {\r",
+											"    // inisialisasi dengan sejumlah course yang tidak sesuai\r",
+											"    badContentPayloads = [\r",
+											"        { order: 1 },                 // Title kosong\r",
+											"        { order: 1 },                            // Title tidak ada\r",
+											"        { title: true },                  // Order tidak ada\r",
+											"        { title: \"Content Z\", order: true },// Order bukan number\r",
+											"        { title: false, order: -1 },       // Order negatif\r",
+											"        {},                                      // Payload kosong\r",
+											"        { title: 0, order: null },     // Order null\r",
+											"        { title: null, order: 1 }                // Title null\r",
+											"    ];\r",
+											"}\r",
+											" \r",
+											"let currentBadContentPayload = badContentPayloads.shift();  // hapus index 0, geser sisanya\r",
+											"pm.environment.set('currentBadContentPayload', JSON.stringify(currentBadContentPayload));\r",
+											"pm.environment.set('badContentPayloads', badContentPayloads);"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{{currentBadContentPayload}}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"contents"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Getting All Contents From Course",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 200 value', () => {\r",
+											"   pm.response.to.have.status(200);\r",
+											"});\r",
+											"\r",
+											"pm.test('response Content-Type header should have application/json value', () => {\r",
+											"   pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body should an object', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											"   pm.expect(responseJson).to.be.an('object');\r",
+											"}); \r",
+											"\r",
+											"pm.test('response body should have the correct property and value', () => {\r",
+											"  const responseJson = pm.response.json();\r",
+											"   pm.expect(responseJson).to.have.ownProperty('status');\r",
+											"   pm.expect(responseJson.status).to.equals('success');\r",
+											"   pm.expect(responseJson).to.have.ownProperty('data');\r",
+											"   pm.expect(responseJson.data).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body data should have a contents array and contain at least 1 item', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											"   const { data } = responseJson;\r",
+											" \r",
+											"   console.log(data);\r",
+											"   pm.expect(data).to.have.ownProperty('contents');\r",
+											"}); "
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"contents"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Getting Specified Content From Course",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Response status should should have 200 value', () => {\r",
+											"    pm.response.to.have.status(200);\r",
+											"});\r",
+											"\r",
+											"pm.test('Response Content-Type header should have application/json value', () => {\r",
+											"    pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+											"});\r",
+											"\r",
+											"pm.test('Response body shoud be an object', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('Response body shoud have correct property and value', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"\r",
+											"    pm.expect(responseJson).to.have.ownProperty('status');\r",
+											"    pm.expect(responseJson.status).to.equals('success');\r",
+											"\r",
+											"    pm.expect(responseJson).to.have.ownProperty('data');\r",
+											"    pm.expect(responseJson.data).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('content object should have correct value for id, courseId, title, order', () => {\r",
+											"\r",
+											"    const responseJson = pm.response.json();\r",
+											"    const { data: { content } } = responseJson;\r",
+											"\r",
+											"    pm.expect(content).to.have.ownProperty('id');\r",
+											"    pm.expect(content).to.have.ownProperty('courseId');\r",
+											"    pm.expect(content).to.have.ownProperty('title');\r",
+											"    pm.expect(content).to.have.ownProperty('order');\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents/{{contentId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"contents",
+										"{{contentId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Content",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 200 value', () => {\r",
+											"    pm.response.to.have.status(200);\r",
+											"});\r",
+											"\r",
+											"pm.test('response Content-Type header should have application/json value', () => {\r",
+											"   pm.expect(pm.response.headers.get('Content-Type')).to.equals(\"application/json; charset=utf-8\");\r",
+											"})\r",
+											"\r",
+											"pm.test('response body should be an object', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											"   pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body should have correct property and value', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											" \r",
+											"   pm.expect(responseJson).to.have.ownProperty('status');\r",
+											"   pm.expect(responseJson.status).to.equals('success');\r",
+											"   pm.expect(responseJson).to.have.ownProperty('message');\r",
+											"});\r",
+											"\r",
+											"const getUpdatedBookRequest = {\r",
+											"    url: `http://localhost:5000/api/contents/${pm.environment.get('courseId')}/contents/${pm.environment.get('contentId')}`,\r",
+											"    method: 'GET',\r",
+											"    header: {\r",
+											"        'Content-Type': 'application/json',\r",
+											"    }\r",
+											"};\r",
+											"\r",
+											"pm.test('when request the updated content', () => {\r",
+											"    pm.sendRequest(getUpdatedBookRequest, (error, response) => {\r",
+											"        if(!error) {\r",
+											"            pm.test('then the updated content should contain the latest data', () => {\r",
+											"                const responseJson = response.json();\r",
+											"                const { data: { content } } = responseJson;\r",
+											" \r",
+											"                const expectedTitle = \"Pengenalan Dasar HTML Revised\";\r",
+											"                const expectedSubtitle = \"Apa itu HTML? Revised\";\r",
+											"                const expectedBody = \"HTML adalah singkatan dari HyperText Markup Language. Ini adalah bahasa utama untuk membuat halaman web...\";\r",
+											"                const expectedType = \"materi\";\r",
+											"                const expectedOrder = 1;\r",
+											"                const expectedVideoUrl = \"https://youtu.be/dQw4w9WgXcQ?si=x6P7bDijVfiAGYjV\";\r",
+											"\r",
+											"                pm.expect(content.title).to.equals(expectedTitle);\r",
+											"                pm.expect(content.subtitle).to.equals(expectedSubtitle);\r",
+											"                pm.expect(content.body).to.equals(expectedBody);\r",
+											"                pm.expect(content.type).to.equals(expectedType);\r",
+											"                pm.expect(content.order).to.equals(expectedOrder);\r",
+											"                pm.expect(content.videoUrl).to.equals(expectedVideoUrl);\r",
+											"            });\r",
+											"        }\r",
+											"    });\r",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "  {\r\n    \"title\": \"Instalasi dan Setup\",\r\n    \"subtitle\": \"Instalasi Node.js di Sistem Operasi\",\r\n    \"body\": \"Proses instalasi Node.js dapat dilakukan dengan mudah menggunakan installer resmi yang tersedia untuk Windows, macOS, dan Linux. Setelah instalasi selesai, Anda dapat memverifikasi dengan menjalankan perintah `node -v` untuk memastikan versi Node.js yang terinstal.\",\r\n    \"videoUrl\": \"https://youtu.be/YbwagbZef5w?si=gviiIjAkVbgpoxWz\"\r\n  }",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents/{{contentId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"contents",
+										"{{contentId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Content With Bad Payload",
+							"event": [
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"let badContentPayloads = pm.environment.get('badContentPayloads');  // ini akan bertipe Array\r",
+											" \r",
+											"if (!badContentPayloads || badContentPayloads.length === 0) {\r",
+											"    // inisialisasi dengan sejumlah course yang tidak sesuai\r",
+											"    badContentPayloads = [\r",
+											"        {\r",
+											"            title: \"Content A\",\r",
+											"            subtitle: \"Subtitle A\",\r",
+											"            body: \"This is content body\",\r",
+											"            type: \"lesson\",\r",
+											"            order: 1,\r",
+											"            videoUrl: \"https://example.com/video\"\r",
+											"        },\r",
+											"        {\r",
+											"            title: \"Content B\",\r",
+											"            subtitle: \"Subtitle B\",\r",
+											"            body: \"This is content body\",\r",
+											"            order: 2\r",
+											"        },\r",
+											"        {\r",
+											"            title: \"Content C\",\r",
+											"            subtitle: \"Subtitle C\",\r",
+											"            body: \"This is content body\",\r",
+											"            type: 123,\r",
+											"            order: 3\r",
+											"        },\r",
+											"        {\r",
+											"            title: \"Content D\",\r",
+											"            subtitle: \"Subtitle D\",\r",
+											"            body: \"This is content body\",\r",
+											"            type: \"\",\r",
+											"            order: 4\r",
+											"        },\r",
+											"        {\r",
+											"            title: \"Content E\",\r",
+											"            subtitle: \"Subtitle E\",\r",
+											"            body: \"This is content body\",\r",
+											"            type: \"quiz materiel\",\r",
+											"            order: 5\r",
+											"        }\r",
+											"    ]\r",
+											"}\r",
+											" \r",
+											"let currentBadContentPayload = badContentPayloads.shift();  // hapus index 0, geser sisanya\r",
+											"pm.environment.set('currentBadContentPayload', JSON.stringify(currentBadContentPayload));\r",
+											"pm.environment.set('badContentPayloads', badContentPayloads);"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								},
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 400 value', () => {\r",
+											"    pm.response.to.have.status(400);\r",
+											"});\r",
+											" \r",
+											"pm.test('response Content-Type header should have application/json; charset=utf-8 value', () => {\r",
+											"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+											"}); \r",
+											" \r",
+											"pm.test('response body should be an object', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											" \r",
+											"pm.test('response body object should have correct property and value', () => {\r",
+											"    const responseJson = pm.response.json();\r",
+											"    pm.expect(responseJson).to.haveOwnProperty('status');\r",
+											"    pm.expect(responseJson.status).to.equals('fail');\r",
+											"    pm.expect(responseJson).to.haveOwnProperty('message');\r",
+											"    pm.expect(responseJson.message).to.be.ok;\r",
+											"});\r",
+											" \r",
+											"const repeatRequestUntilDatasetEmpty = () => {\r",
+											"    const badContentPayloads = pm.environment.get('badContentPayloads');\r",
+											" \r",
+											"    if(badContentPayloads && badContentPayloads.length > 0) {\r",
+											"        postman.setNextRequest('Update Course with Bad Course Payload');\r",
+											"    }\r",
+											"}\r",
+											" \r",
+											"repeatRequestUntilDatasetEmpty();"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{{currentBadContentPayload}}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents/{{contentId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"contents",
+										"{{contentId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Content",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 200 value', () => {\r",
+											"   pm.response.to.have.status(200);\r",
+											"});\r",
+											"\r",
+											"pm.test('response Content-Type header should have application/json value', () => {\r",
+											"   pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8')\r",
+											"}); \r",
+											"\r",
+											"pm.test('response body should be an object', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											"   pm.expect(responseJson).to.be.an('object');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body should have correct property and value', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											" \r",
+											"   pm.expect(responseJson).to.have.ownProperty('status');\r",
+											"   pm.expect(responseJson.status).to.equals('success');\r",
+											"   pm.expect(responseJson).to.have.ownProperty('message');\r",
+											"}); \r",
+											"\r",
+											"const getDeletedBookRequest = {\r",
+											"    url: `http://localhost:5000/api/contents/${pm.environment.get('courseId')}/contents/${pm.environment.get('contentId')}`,\r",
+											"    method: 'GET',\r",
+											"    header: {\r",
+											"        'Content-Type': 'application/json',\r",
+											"    }\r",
+											"};\r",
+											"\r",
+											"pm.test('when request the updated content', () => {\r",
+											"    const contentId = pm.environment.get('contentId');\r",
+											"    pm.sendRequest(getDeletedBookRequest, (error, response) => {\r",
+											"        if(!error) {\r",
+											"            pm.test('the deleted content should be not found', () => {\r",
+											"                pm.expect(response.code).to.equals(404);\r",
+											"                const responseJson = response.json();\r",
+											"                pm.expect(responseJson.status).to.equals('fail');\r",
+											"            });\r",
+											"        }\r",
+											"    });\r",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents/{{contentId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"contents",
+										"{{contentId}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Quiz",
+					"item": [
+						{
+							"name": "Add Questions",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"const quizIds = pm.response.json().quiz;\r",
+											"if (quizIds && quizIds.length > 0) {\r",
+											"  pm.environment.set(\"quizId\", quizIds[0]);\r",
+											"}"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "[\r\n  {\r\n    \"contentTitle\": \"Pengenalan JavaScript\",\r\n    \"question\": \"Apa tipe data primitif di JavaScript?\",\r\n    \"options\": [\"String\", \"Array\", \"Object\", \"Function\"],\r\n    \"answer\": [\"String\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Pengenalan JavaScript\",\r\n    \"question\": \"Apa hasil dari 2 + '2' di JavaScript?\",\r\n    \"options\": [\"4\", \"22\", \"NaN\", \"Error\"],\r\n    \"answer\": [\"22\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Variabel & Tipe Data\",\r\n    \"question\": \"Manakah yang bukan keyword untuk deklarasi variabel?\",\r\n    \"options\": [\"var\", \"let\", \"const\", \"define\"],\r\n    \"answer\": [\"define\"]\r\n  }\r\n]\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/quiz",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"quiz"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Questions",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "[\r\n  {\r\n    \"contentTitle\": \"Pengenalan JavaScript\",\r\n    \"question\": \"Apa tipe data primitif di JavaScript?\",\r\n    \"options\": [\"String\", \"Array\", \"Object\", \"Function\"],\r\n    \"answer\": [\"String\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Pengenalan JavaScript\",\r\n    \"question\": \"Apa hasil dari 2 + '2' di JavaScript?\",\r\n    \"options\": [\"4\", \"22\", \"NaN\", \"Error\"],\r\n    \"answer\": [\"22\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Variabel & Tipe Data\",\r\n    \"question\": \"Manakah yang bukan keyword untuk deklarasi variabel?\",\r\n    \"options\": [\"var\", \"let\", \"const\", \"define\"],\r\n    \"answer\": [\"define\"]\r\n  }\r\n]\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/quiz",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"quiz"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edit Question",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "  {\r\n    \"contentTitle\": \"Pengenalan JavaScript edited\",\r\n    \"question\": \"Apa tipe data primitif di JavaScript? edited\",\r\n    \"options\": [\"String\", \"Array\", \"Object\", \"edited\"],\r\n    \"answer\": [\"edited\"]\r\n  }",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/quiz/{{quizId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"quiz",
+										"{{quizId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Question",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": ""
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/quiz/{{quizId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"quiz",
+										"{{quizId}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Payment",
+					"item": [
+						{
+							"name": "Create Payment Link",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "next-auth.session-token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..ZMVDpDnlED-knlXM.ZmXXLi_0UQwYeIP5pc5Rsz4CGgiISiCGVvWqAV2eOX6d94jvKxDOMypSKFwnq1EyynecDjEP9Ll3CNDsND7WquipgmxUhrZfaj5btYmqJZRyihHY2sauCoaZM_IfkybAyVvgG6HfgExFMUW7nz1lJa8qTXQIBp2UpmX0IhzDZh3AvANtvoXnC7VWp_U5E7_9Dg7Bn9wgpw4IAW76Wp-WrpSW8soqZNg0WmpFD92eIMtTCm-zMQUSazTdvvvKMr4QtE3fmLHgwUubvgPKbWbD3feVxqKA1QdBnQP_Nv6mMULLKQ.mXawABQAnnfqVw23Q4trZg",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"price\": 60000,\r\n    \"quantity\": 1\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/payment/link",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"payment",
+										"link"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "User",
+					"item": [
+						{
+							"name": "Enroll Course",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "next-auth.session-token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..cX0AVTfLBdDCBreW.roZRl60s8n--7coySYsQ3CAot67gqOSd4u1kPT6Km_D18sfpf48yLvmH0Oix5B7OKqm1g1rBSxhn1_CuKE0z2rAYTxyMz9yFW0iQNTylNamy7ya03jV-SEDpHWLwVSK9RNZeDMHbb7KvxY6mHGuQTf9z9oNFdPCvvEqM9rYgRsZU3_GIP7M0Du4o96xpU6Dx0MRmOBcY7g-QpR69o1xw7nTPZcjg5qAeyf09BYMIPil-OoWf78rQi_J-qAWry8k6beQM41es5FNhh5hyO-zk_CME6eFREGFdNfep9cl5SKvBhQ.KYgH_PKRrDx7o9MReIVEyg",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/courses/{{courseId}}/enroll",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{courseId}}",
+										"enroll"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Getting All Enrolled Courses",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('response status code should have 200 value', () => {\r",
+											"   pm.response.to.have.status(200);\r",
+											"});\r",
+											"\r",
+											"pm.test('response Content-Type header should have application/json value', () => {\r",
+											"   pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+											"});\r",
+											"\r",
+											"pm.test('response body should an object', () => {\r",
+											"   const responseJson = pm.response.json();\r",
+											"   pm.expect(responseJson).to.be.an('object');\r",
+											"}); \r",
+											"\r",
+											"pm.test('response body should have the correct property and value', () => {\r",
+											"  const responseJson = pm.response.json();\r",
+											"   pm.expect(responseJson).to.have.ownProperty('status');\r",
+											"   pm.expect(responseJson.status).to.equals('success');\r",
+											"   pm.expect(responseJson).to.have.ownProperty('data');\r",
+											"   pm.expect(responseJson.data).to.be.an('object');\r",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "next-auth.session-token={{sessionToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "localhost:{{port}}/api/user/courses",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"user",
+										"courses"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Add Progress",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "next-auth.session-token={{sessionToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "localhost:{{port}}/api/user/courses/{{courseId}}/contents/{{contentId}}/progress",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"user",
+										"courses",
+										"{{courseId}}",
+										"contents",
+										"{{contentId}}",
+										"progress"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Quiz Assessment",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "next-auth.session-token={{sessionToken}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"answers\": [\r\n    {\r\n      \"quizId\": \"quiz-QDZ9vSY6K7jiW2yc\",\r\n      \"answer\": [\"Runtime JavaScript\"]\r\n    },\r\n    {\r\n      \"quizId\": \"quiz-Z24D2clah5LTYVFy\",\r\n      \"answer\": [\"Ryan Dahl\"]\r\n    },\r\n    {\r\n      \"quizId\": \"quiz-zm17B-hnjbUhjLWQ\",\r\n      \"answer\": [\"V8 Engine\"]\r\n    },\r\n    {\r\n      \"quizId\": \"quiz-mpiW1Ou37SMX9rz_\",\r\n      \"answer\": [\"Jawaban Salah\"]\r\n    },\r\n    {\r\n      \"quizId\": \"quiz-Nrr7IZvgetcNxOXx\",\r\n      \"answer\": [\"Meningkatkan performa server\"]\r\n    }\r\n  ]\r\n}\r\n"
+								},
+								"url": {
+									"raw": "localhost:{{port}}/api/user/courses/{{courseId}}/contents/{{contentId}}/quiz",
+									"host": [
+										"localhost"
+									],
+									"port": "{{port}}",
+									"path": [
+										"api",
+										"user",
+										"courses",
+										"{{courseId}}",
+										"contents",
+										"{{contentId}}",
+										"quiz"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Dummy Course",
+			"item": [
+				{
+					"name": "Add Content 1-1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": " {\r\n    \"title\": \"Pengenalan Node.js\",\r\n    \"subtitle\": \"Apa Itu Node.js?\",\r\n    \"body\": \"Node.js adalah platform runtime JavaScript yang dibangun di atas mesin V8 milik Chrome. Platform ini memungkinkan pengembang untuk menjalankan kode JavaScript di luar browser. Node.js sangat cocok untuk membangun aplikasi jaringan yang ringan dan efisien.\"\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 1-2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"title\": \"Pengenalan Node.js\",\r\n    \"subtitle\": \"Sejarah Singkat Node.js\",\r\n    \"body\": \"Node.js diperkenalkan oleh Ryan Dahl pada tahun 2009 sebagai solusi untuk mengatasi keterbatasan model blocking pada server berbasis Apache. Seiring waktu, Node.js menjadi populer karena event-driven dan arsitektur non-blocking-nya.\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 1-3",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Pengenalan Node.js\",\r\n    \"subtitle\": \"Kenapa Memilih Node.js?\",\r\n    \"body\": \"Node.js memungkinkan pengembang frontend JavaScript untuk menggunakan keterampilan mereka di sisi server, mempercepat proses pengembangan dan meningkatkan efisiensi. Node.js juga memiliki komunitas besar dan ekosistem library yang luas melalui npm.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 1 Quiz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Pengenalan Node.js\",\r\n    \"subtitle\": \"Quiz\",\r\n    \"body\": \"Quiz\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 2-1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Instalasi dan Setup\",\r\n    \"subtitle\": \"Instalasi Node.js di Sistem Operasi\",\r\n    \"body\": \"Proses instalasi Node.js dapat dilakukan dengan mudah menggunakan installer resmi yang tersedia untuk Windows, macOS, dan Linux. Setelah instalasi selesai, Anda dapat memverifikasi dengan menjalankan perintah `node -v` untuk memastikan versi Node.js yang terinstal.\",\r\n    \"videoUrl\": \"https://youtu.be/YbwagbZef5w?si=gviiIjAkVbgpoxWz\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 2-2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Instalasi dan Setup\",\r\n    \"subtitle\": \"Mengenal npm (Node Package Manager)\",\r\n    \"body\": \"npm adalah manajer paket untuk Node.js yang memungkinkan Anda untuk mengelola pustaka dan dependensi aplikasi Node.js dengan mudah. Anda dapat menginstall, mengupdate, dan mengelola package menggunakan npm, dan dengan perintah `npm init` untuk memulai proyek baru.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 2-3",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Instalasi dan Setup\",\r\n    \"subtitle\": \"Membuat Project Node.js Pertama Anda\",\r\n    \"body\": \"Untuk membuat project Node.js pertama Anda, buatlah direktori baru, lalu jalankan perintah `npm init` untuk menghasilkan file `package.json`. Setelah itu, Anda dapat membuat file JavaScript untuk menulis kode Node.js Anda.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 2 Quiz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Instalasi dan Setup\",\r\n    \"subtitle\": \"Quiz\",\r\n    \"body\": \"Quiz\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 3-1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Mengenal Modul-modul di Node.js\",\r\n    \"subtitle\": \"Modul Bawaan di Node.js\",\r\n    \"body\": \"Node.js memiliki banyak modul bawaan yang memudahkan Anda dalam mengembangkan aplikasi. Beberapa modul penting seperti `fs` untuk file system, `http` untuk membangun server, dan `path` untuk menangani path file, semuanya sudah disertakan secara default.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 3-2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Mengenal Modul-modul di Node.js\",\r\n    \"subtitle\": \"Menggunakan Modul Eksternal\",\r\n    \"body\": \"Selain modul bawaan, Node.js juga mendukung penggunaan modul eksternal yang dapat diinstal melalui npm. Anda dapat mencari modul yang dibutuhkan, seperti `express` untuk membangun API, dan menambahkannya ke dalam proyek Anda.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 3-3",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Mengenal Modul-modul di Node.js\",\r\n    \"subtitle\": \"Membuat Modul Sendiri\",\r\n    \"body\": \"Di Node.js, Anda bisa membuat modul sendiri yang berfungsi sebagai unit logika terpisah. Anda bisa menggunakan `module.exports` untuk mengekspor fungsionalitas dari file JavaScript yang dibuat, lalu mengimpor modul tersebut ke file lain.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 3 Quiz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Mengenal Modul-modul di Node.js\",\r\n    \"subtitle\": \"Quiz\",\r\n    \"body\": \"Quiz\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 4-1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Asynchronous Programming dengan Node.js\",\r\n    \"subtitle\": \"Callback Functions\",\r\n    \"body\": \"Node.js menggunakan model non-blocking I/O untuk meningkatkan performa aplikasi. Callback functions adalah teknik yang digunakan untuk menangani operasi asynchronous, seperti membaca file atau membuat permintaan HTTP.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 4-2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Asynchronous Programming dengan Node.js\",\r\n    \"subtitle\": \"Promises\",\r\n    \"body\": \"Promises adalah fitur JavaScript yang memungkinkan penanganan hasil asynchronous dengan cara yang lebih terstruktur daripada callback. Dengan menggunakan `then()` dan `catch()`, Anda dapat menangani hasil operasi asynchronous.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 4-3",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Asynchronous Programming dengan Node.js\",\r\n    \"subtitle\": \"Async/Await\",\r\n    \"body\": \"Async/Await adalah cara modern untuk menangani operasi asynchronous yang lebih mudah dibaca dan dipahami. Dengan `async` dan `await`, Anda bisa menulis kode asynchronous seperti kode synchronous.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 4 Quiz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Asynchronous Programming dengan Node.js\",\r\n    \"subtitle\": \"Quiz\",\r\n    \"body\": \"Quiz\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 5-1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Mengelola Error di Node.js\",\r\n    \"subtitle\": \"Try/Catch\",\r\n    \"body\": \"Di Node.js, Anda dapat menangani error menggunakan struktur `try/catch`. Ini memungkinkan Anda untuk menangkap error yang terjadi dalam blok kode dan memberikan respons yang sesuai.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 5-2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Mengelola Error di Node.js\",\r\n    \"subtitle\": \"Membuat Custom Error\",\r\n    \"body\": \"Node.js memungkinkan Anda untuk membuat custom error untuk menyesuaikan pesan dan penanganan error sesuai kebutuhan aplikasi Anda. Ini penting untuk memberikan umpan balik yang lebih spesifik kepada pengguna atau developer.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 5-3",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Mengelola Error di Node.js\",\r\n    \"subtitle\": \"Error Handling dengan Event Emitters\",\r\n    \"body\": \"Dengan menggunakan Event Emitters, Anda bisa menangani error yang muncul dalam aplikasi Node.js. Anda bisa membuat event yang akan dipicu saat error terjadi, dan kemudian menangani event tersebut dengan listener khusus.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 5 Quiz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"Mengelola Error di Node.js\",\r\n    \"subtitle\": \"Quiz\",\r\n    \"body\": \"Quiz\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 6-1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"HTTP Server di Node.js\",\r\n    \"subtitle\": \"Membangun Server HTTP\",\r\n    \"body\": \"Node.js memudahkan kita untuk membuat server HTTP menggunakan modul `http`. Dengan beberapa baris kode, Anda bisa membuat server yang mendengarkan permintaan HTTP dan memberikan respons ke klien.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 6-2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"HTTP Server di Node.js\",\r\n    \"subtitle\": \"Menangani Permintaan HTTP\",\r\n    \"body\": \"Setelah server HTTP dibangun, Anda dapat menangani permintaan HTTP dengan mendeteksi metode seperti GET atau POST dan menangani masing-masing permintaan dengan logika yang sesuai.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 6-3",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"HTTP Server di Node.js\",\r\n    \"subtitle\": \"Menggunakan Express untuk HTTP Server\",\r\n    \"body\": \"Express adalah framework minimalis yang digunakan untuk membuat server HTTP di Node.js. Express memudahkan Anda untuk mengelola routing, middleware, dan pengaturan server dengan lebih efisien.\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Content 6 Quiz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('response status code should have 200 value', () => {\r",
+									"   pm.response.to.have.status(201);\r",
+									"}); \r",
+									"\r",
+									"pm.test('response Content-Type header should have application/json value', () => {\r",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+									"}); \r",
+									"\r",
+									"pm.test('response body should an object', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body should have correct property and value', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson).to.ownProperty('status');\r",
+									"    pm.expect(responseJson.status).to.equals('success');\r",
+									"    pm.expect(responseJson).to.ownProperty('message');\r",
+									"    pm.expect(responseJson).to.ownProperty('data');\r",
+									"    pm.expect(responseJson.data).to.be.an('object');\r",
+									"});\r",
+									"\r",
+									"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    const { data } = responseJson;\r",
+									" \r",
+									"    pm.expect(data).to.ownProperty('contentId');\r",
+									"    pm.expect(data.contentId).to.not.equals('');\r",
+									" \r",
+									"    pm.environment.set('contentId', data.contentId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "  {\r\n    \"title\": \"HTTP Server di Node.js\",\r\n    \"subtitle\": \"Quiz\",\r\n    \"body\": \"Quiz\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/contents",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"contents"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Quiz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const quizIds = pm.response.json().quiz;\r",
+									"if (quizIds && quizIds.length > 0) {\r",
+									"  pm.environment.set(\"quizId\", quizIds[0]);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "[\r\n  {\r\n    \"contentTitle\": \"Pengenalan Node.js\",\r\n    \"question\": \"Apa itu Node.js?\",\r\n    \"options\": [\"Platform PHP\", \"Runtime JavaScript\", \"Framework CSS\", \"Compiler Java\"],\r\n    \"answer\": [\"Runtime JavaScript\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Pengenalan Node.js\",\r\n    \"question\": \"Siapa pencipta Node.js?\",\r\n    \"options\": [\"Ryan Dahl\", \"Brendan Eich\", \"Linus Torvalds\", \"James Gosling\"],\r\n    \"answer\": [\"Ryan Dahl\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Pengenalan Node.js\",\r\n    \"question\": \"Node.js dibangun di atas mesin apa?\",\r\n    \"options\": [\"V4 Engine\", \"Java Engine\", \"V8 Engine\", \"Node Engine\"],\r\n    \"answer\": [\"V8 Engine\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Pengenalan Node.js\",\r\n    \"question\": \"Apa keunggulan utama Node.js?\",\r\n    \"options\": [\"Blocking I/O\", \"Event-driven\", \"Berbasis Java\", \"Terintegrasi dengan HTML\"],\r\n    \"answer\": [\"Event-driven\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Pengenalan Node.js\",\r\n    \"question\": \"Apa tujuan utama pembuatan Node.js?\",\r\n    \"options\": [\"Menggantikan browser\", \"Menjalankan Java\", \"Meningkatkan performa server\", \"Membuat aplikasi mobile\"],\r\n    \"answer\": [\"Meningkatkan performa server\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Instalasi dan Setup\",\r\n    \"question\": \"Bagaimana cara menginstal Node.js di sistem operasi Anda?\",\r\n    \"options\": [\"Menggunakan npm\", \"Menggunakan installer resmi\", \"Menggunakan Docker\", \"Menggunakan Git\"],\r\n    \"answer\": [\"Menggunakan installer resmi\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Instalasi dan Setup\",\r\n    \"question\": \"Apa itu npm?\",\r\n    \"options\": [\"Node Package Manager\", \"Network Package Management\", \"Node Programming Module\", \"Null Package Manager\"],\r\n    \"answer\": [\"Node Package Manager\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Instalasi dan Setup\",\r\n    \"question\": \"Perintah apa yang digunakan untuk memulai proyek Node.js baru?\",\r\n    \"options\": [\"npm install\", \"npm start\", \"npm init\", \"npm run\"],\r\n    \"answer\": [\"npm init\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Instalasi dan Setup\",\r\n    \"question\": \"Di sistem manakah Node.js dapat diinstal?\",\r\n    \"options\": [\"Windows\", \"macOS\", \"Linux\", \"Semua di atas\"],\r\n    \"answer\": [\"Semua di atas\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Instalasi dan Setup\",\r\n    \"question\": \"Apa itu package.json dalam proyek Node.js?\",\r\n    \"options\": [\"File konfigurasi\", \"File kode JavaScript\", \"File sistem operasi\", \"File untuk menyimpan gambar\"],\r\n    \"answer\": [\"File konfigurasi\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Mengenal Modul-modul di Node.js\",\r\n    \"question\": \"Modul `fs` di Node.js digunakan untuk bekerja dengan?\",\r\n    \"options\": [\"File dan direktori\", \"Database\", \"API\", \"Modul eksternal\"],\r\n    \"answer\": [\"File dan direktori\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Mengenal Modul-modul di Node.js\",\r\n    \"question\": \"Apa yang digunakan untuk menginstal modul eksternal di Node.js?\",\r\n    \"options\": [\"npm\", \"git\", \"docker\", \"curl\"],\r\n    \"answer\": [\"npm\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Mengenal Modul-modul di Node.js\",\r\n    \"question\": \"Apa itu `require` di Node.js?\",\r\n    \"options\": [\"Perintah untuk memanggil modul\", \"Perintah untuk membuat server\", \"Fungsi untuk menangani error\", \"Fungsi untuk mengirim permintaan HTTP\"],\r\n    \"answer\": [\"Perintah untuk memanggil modul\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Mengenal Modul-modul di Node.js\",\r\n    \"question\": \"Modul apa yang digunakan untuk membuat server HTTP di Node.js?\",\r\n    \"options\": [\"http\", \"https\", \"fs\", \"url\"],\r\n    \"answer\": [\"http\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Mengenal Modul-modul di Node.js\",\r\n    \"question\": \"Apa itu `module.exports` di Node.js?\",\r\n    \"options\": [\"Menangani error\", \"Mengekspor fungsi atau objek\", \"Mengirim data ke API\", \"Memanggil file sistem\"],\r\n    \"answer\": [\"Mengekspor fungsi atau objek\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Asynchronous Programming dengan Node.js\",\r\n    \"question\": \"Apa itu callback function di Node.js?\",\r\n    \"options\": [\"Fungsi yang dipanggil setelah operasi selesai\", \"Fungsi untuk menangani request HTTP\", \"Fungsi untuk menghitung angka\", \"Fungsi untuk mengelola database\"],\r\n    \"answer\": [\"Fungsi yang dipanggil setelah operasi selesai\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Asynchronous Programming dengan Node.js\",\r\n    \"question\": \"Apa itu Promise di JavaScript?\",\r\n    \"options\": [\"Object untuk menangani operasi synchronous\", \"Object untuk menangani operasi asynchronous\", \"Callback function\", \"Object untuk memanggil API\"],\r\n    \"answer\": [\"Object untuk menangani operasi asynchronous\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Asynchronous Programming dengan Node.js\",\r\n    \"question\": \"Apa itu async/await?\",\r\n    \"options\": [\"Cara untuk menangani error\", \"Fitur untuk menulis kode asynchronous seperti synchronous\", \"Library untuk API\", \"Fungsi untuk membuat server\"],\r\n    \"answer\": [\"Fitur untuk menulis kode asynchronous seperti synchronous\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Asynchronous Programming dengan Node.js\",\r\n    \"question\": \"Bagaimana cara menangani error dalam operasi asynchronous menggunakan async/await?\",\r\n    \"options\": [\"Dengan try/catch\", \"Dengan callback\", \"Dengan Promise\", \"Dengan event emitter\"],\r\n    \"answer\": [\"Dengan try/catch\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Asynchronous Programming dengan Node.js\",\r\n    \"question\": \"Apa keuntungan utama menggunakan async/await daripada callback?\",\r\n    \"options\": [\"Meningkatkan performa CPU\", \"Membuat kode lebih mudah dibaca\", \"Mengurangi penggunaan memory\", \"Mempercepat eksekusi server\"],\r\n    \"answer\": [\"Membuat kode lebih mudah dibaca\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Mengelola Error di Node.js\",\r\n    \"question\": \"Bagaimana cara menangani error di Node.js?\",\r\n    \"options\": [\"Menggunakan try/catch\", \"Menyembunyikan error\", \"Mengecek hasil dengan kondisi if\", \"Membuat log di file eksternal\"],\r\n    \"answer\": [\"Menggunakan try/catch\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Mengelola Error di Node.js\",\r\n    \"question\": \"Apa itu custom error di Node.js?\",\r\n    \"options\": [\"Error yang ditangani oleh modul eksternal\", \"Error yang dibuat untuk kebutuhan aplikasi\", \"Error yang dihasilkan dari permintaan API\", \"Error yang tidak dapat diperbaiki\"],\r\n    \"answer\": [\"Error yang dibuat untuk kebutuhan aplikasi\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Mengelola Error di Node.js\",\r\n    \"question\": \"Apa itu EventEmitter di Node.js?\",\r\n    \"options\": [\"Modul untuk menangani file\", \"Modul untuk menangani event dan listener\", \"Modul untuk mengelola database\", \"Fungsi untuk mengirim data ke client\"],\r\n    \"answer\": [\"Modul untuk menangani event dan listener\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Mengelola Error di Node.js\",\r\n    \"question\": \"Apa yang dilakukan `process.on('uncaughtException')`?\",\r\n    \"options\": [\"Menangani error yang tidak ditangani\", \"Menangani error dalam callback\", \"Menangani error jaringan\", \"Menangani error dalam file\"],\r\n    \"answer\": [\"Menangani error yang tidak ditangani\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"Mengelola Error di Node.js\",\r\n    \"question\": \"Apa itu `throw` dalam JavaScript?\",\r\n    \"options\": [\"Untuk menghentikan eksekusi program\", \"Untuk melemparkan error secara manual\", \"Untuk menangani error\", \"Untuk memulai event\"],\r\n    \"answer\": [\"Untuk melemparkan error secara manual\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"HTTP Server di Node.js\",\r\n    \"question\": \"Apa itu server HTTP di Node.js?\",\r\n    \"options\": [\"Program untuk mengelola API\", \"Program untuk menangani permintaan HTTP\", \"Program untuk menulis file\", \"Program untuk membuat modul eksternal\"],\r\n    \"answer\": [\"Program untuk menangani permintaan HTTP\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"HTTP Server di Node.js\",\r\n    \"question\": \"Apa itu res.write() di server HTTP Node.js?\",\r\n    \"options\": [\"Untuk menulis data ke response\", \"Untuk mengirim data ke client\", \"Untuk membaca file\", \"Untuk menangani error\"],\r\n    \"answer\": [\"Untuk menulis data ke response\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"HTTP Server di Node.js\",\r\n    \"question\": \"Bagaimana cara menutup response di Node.js?\",\r\n    \"options\": [\"Dengan res.end()\", \"Dengan res.close()\", \"Dengan res.stop()\", \"Dengan res.closeResponse()\"],\r\n    \"answer\": [\"Dengan res.end()\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"HTTP Server di Node.js\",\r\n    \"question\": \"Apa itu http.createServer()?\",\r\n    \"options\": [\"Untuk membuat server database\", \"Untuk menangani permintaan HTTP\", \"Untuk menulis file\", \"Untuk membuat server client-side\"],\r\n    \"answer\": [\"Untuk menangani permintaan HTTP\"]\r\n  },\r\n  {\r\n    \"contentTitle\": \"HTTP Server di Node.js\",\r\n    \"question\": \"Bagaimana cara menangani error dalam server HTTP di Node.js?\",\r\n    \"options\": [\"Dengan menggunakan try/catch\", \"Dengan menggunakan event listener\", \"Dengan menggunakan eventEmitter\", \"Dengan menggunakan request handler\"],\r\n    \"answer\": [\"Dengan menggunakan try/catch\"]\r\n  }\r\n]",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:{{port}}/api/courses/{{courseId}}/quiz",
+							"host": [
+								"localhost"
+							],
+							"port": "{{port}}",
+							"path": [
+								"api",
+								"courses",
+								"{{courseId}}",
+								"quiz"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
